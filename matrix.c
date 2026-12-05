@@ -165,12 +165,13 @@ void scalar_multiplication(MATRICES *m){
     printf("\n======= SCALAR MULTIPLICATION ========\n");
     create_matrix(m);
 
-    int mtx = m->count-1 ,productmtx = m->count;
+    // mtx = matrix a                  mtxrow = matrix a row size 
+    // productmtx = product matrix     mtxcol = maatix a col size
+    int mtx = m->count-1 , productmtx = m->count;
     int mtxrow = m->matrix[mtx].rows, mtxcol = m->matrix[mtx].columns;
 
     printf("Enter scalar number: ");
     scanf("%f", &scalarnum);
-    
     
     m->matrix[productmtx].rows = mtxrow;
     m->matrix[productmtx].columns = mtxcol;
@@ -212,7 +213,7 @@ void scalar_multiplication(MATRICES *m){
     printf(" \n========= MATRIX A ===========\n");
     for (int i = 0; i < mtxrow; i++){
         for(int j = 0; j < mtxcol; j++){
-            printf("\t%g", m->matrix[mtx].data[i][j]);
+            printf("%10.2f", m->matrix[mtx].data[i][j]);
         }
         printf("\n");
     }
@@ -220,7 +221,7 @@ void scalar_multiplication(MATRICES *m){
     printf(" ====== SCALAR MULTIPLE =======\n");
     for (int i = 0; i < mtxrow; i++){
         for(int j = 0; j < mtxcol; j++){
-            printf("\t%g", m->matrix[productmtx].data[i][j]);
+            printf("%10.2f", m->matrix[productmtx].data[i][j]);
         }
         printf("\n");
     }   
@@ -228,11 +229,6 @@ void scalar_multiplication(MATRICES *m){
     printf("\n\nPress any key to continue. ");
     getchar();
     system("cls");
-
-
-
-
-
 
 }
 
@@ -268,7 +264,7 @@ void menu_process(MATRICES *m){
             case 0: printf("\nExiting Program...\n");
                     return;
 
-            case 1: free_matrices(m); 
+            case 1: free_matrices(m); //free all matrices first before doing another calculation
                     scalar_multiplication(m);
                     break;
 
