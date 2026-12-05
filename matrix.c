@@ -173,8 +173,6 @@ int menu_UI(){
     printf("[2]Matrix Addition\n"); //not working yet (delete this comment if finished)
     printf("[3]Matrix Subtraction\n"); //not working yet (delete this comment if finished)
     printf("[4]Matrix Multiplication\n"); //not working yet (delete this comment if finished)
-    //printf("[5]Create Matrix\n"); //test
-    //printf("[6]Display Matrices\n"); //test
     printf("[0]Exit\n");
 
     printf("Your choice: ");
@@ -208,12 +206,6 @@ void menu_process(MATRICES *m){
             case 4: 
                     break;
 
-/*            case 5: create_matrix(m);
-                    break;
-
-            case 6: display_matrices(m);
-                    break;  // test */
-
             default: printf("Invalid Input.\n");
 
         }
@@ -236,51 +228,3 @@ int main(){
 
     return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* #include <stdio.h>
-
-int main(){
-    int matrix[10][10];
-    int rows, cols;
-
-    printf("Enter how many rows: ");
-    scanf("%d", &rows);
-
-    printf("Enter how many columns: ");
-    scanf("%d", &cols);
-
-    return 0;
-}
-
-void inputMatrix(int matrix[10][10], int rows, int cols){
-    for(int i = 0; i < rows; i++){
-        for(int j = 0; j < cols; j++){
-            printf("Enter element [%d][%d]", i+1, j+1);
-        }
-    }
-} */
