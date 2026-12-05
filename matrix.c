@@ -240,7 +240,7 @@ int menu_UI(){
     int choice;
 
     printf("\n==========MATRIX CALCULATOR==========\n");
-    printf("[1]Scalar Multiplication\n"); //not working yet (delete this comment if finished)
+    printf("[1]Scalar Multiplication\n"); 
     printf("[2]Matrix Addition\n"); //not working yet (delete this comment if finished)
     printf("[3]Matrix Subtraction\n"); //not working yet (delete this comment if finished)
     printf("[4]Matrix Multiplication\n"); //not working yet (delete this comment if finished)
