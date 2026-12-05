@@ -164,13 +164,14 @@ void scalar_multiplication(MATRICES *m){
     system("cls");
     printf("\n======= SCALAR MULTIPLICATION ========\n");
     create_matrix(m);
+
     int mtx = m->count-1 ,productmtx = m->count;
     int mtxrow = m->matrix[mtx].rows, mtxcol = m->matrix[mtx].columns;
 
     printf("Enter scalar number: ");
     scanf("%f", &scalarnum);
     
-    // DSA: Dynamic Struct Allocation haha
+    
     m->matrix[productmtx].rows = mtxrow;
     m->matrix[productmtx].columns = mtxcol;
     m->matrix[productmtx].data = NULL;
@@ -204,7 +205,7 @@ void scalar_multiplication(MATRICES *m){
         }
     }
 
-    //Output
+    //output
     system("cls");
     printf("\n========= RESULT ============\n");
 
@@ -267,7 +268,7 @@ void menu_process(MATRICES *m){
             case 0: printf("\nExiting Program...\n");
                     return;
 
-            case 1: free_matrices(m); //free all matrices first before doing another calculation
+            case 1: free_matrices(m); 
                     scalar_multiplication(m);
                     break;
 
