@@ -161,37 +161,6 @@ void display_matrices(MATRICES *m){
 
 
 
-/*void scalar_multiplication(MATRICES *m){
-    float scalar = 0;
-
-    printf("\n==========SCALAR MULTIPLICATION==========\n");
-
-    create_matrix(m);
-
-    printf("Enter Scalar: ");
-    scanf("%f", &scalar);
-
-    int n = m->count - 1; //created matrix index number
-
-    display_matrices(m);
-
-    printf("\nSCALAR: %.2f\n", scalar);
-
-    printf("\nRESULT:\n");
-
-    printf("\n====================\n");
-
-    for(int i = 0; i < m->matrix[n].rows; i++){
-        for(int j = 0; j < m->matrix[n].columns; j++){
-            printf("%10.2f\t",
-                m->matrix[n].data[i][j] * scalar);
-        }
-        printf("\n");
-    }
-    printf("\n====================\n");
-
-} */
-
 
 
 
