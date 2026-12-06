@@ -38,6 +38,8 @@ void scalar_multiplication(MATRICES *m); // function for scalar multiplication.
 void matrix_addition(MATRICES *m);           // function for matrix addition.
 void matrix_subtraction(MATRICES *m);        // function for matrix subtraction.
 // void matrix_multiplication(MATRICES *m);     // function for matrix addition.
+// void matrix_subtraction(MATRICES *m);        // function for matrix addition.
+void matrix_multiplication(MATRICES *m);     // function for matrix addition.
 
 // helper functions
 void free_matrices(MATRICES *m); // deletes ALL existing matrix
@@ -456,6 +458,64 @@ void scalar_multiplication(MATRICES *m)
     display_matrices(m, RESULTANT, mtxrow, mtxcol); // displays the resultant vector
 
     go_back_to_menu();
+}
+
+void matrix_multiplication(MATRICES *m)
+{
+    system("cls");
+
+    printf("\n======= MATRIX MULTIPLICATION ========\n");
+
+    printf("\nCreating Matrix A:\n"); //first matrix
+    create_matrix(m);
+
+    if (m->count != 1) {
+        printf("Failed to create Matrix A.\n");
+        free_matrices(m);
+        go_back_to_menu();
+        return;
+    }
+
+    printf("\nCreating Matrix B:\n"); //second matrix
+    create_matrix(m);
+
+    if (m->count != 2) {
+        printf("Failed to create Matrix B.\n");
+        free_matrices(m);
+        go_back_to_menu();
+        return;
+    }
+
+    int rowA = m->matrix[0].rows;
+    int colA = m->matrix[0].columns;
+
+    int rowB = m->matrix[1].rows;
+    int colB = m->matrix[1].columns;
+
+    // VALIDATION
+    if (colA != rowB) {
+        printf("\nMatrix multiplication is not possible!\n");
+        printf("Columns of A must equal rows of B.\n");
+
+        free_matrices(m);
+        go_back_to_menu();
+        return;
+    }
+
+    // Initialize resultant matrix 
+    create_resultantmatrix(m, rowA, colB);
+
+    if (m->resultant == NULL) {
+        free_matrices(m);
+        go_back_to_menu();
+        return;
+    }
+
+    for (int i = 0; i < rowA; i++) {
+        for (int j = 0; j < colB; j++) {
+            m->resultant[i][j] = 0.0;
+        }
+    }
 }
 
 int menu_UI()
