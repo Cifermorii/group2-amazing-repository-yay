@@ -516,6 +516,30 @@ void matrix_multiplication(MATRICES *m)
             m->resultant[i][j] = 0.0;
         }
     }
+
+    // calculation
+    for (int i = 0; i < m->matrix[0].rows; i++)
+    {
+        for (int j = 0; j < m->matrix[1].columns; j++)
+        {
+            m->resultant[i][j] = 0;
+            for (int k = 0; k < m->matrix[0].columns; k++)
+            {
+                m->resultant[i][j] += m->matrix[0].data[i][k] * m->matrix[1].data[k][j];
+            }
+        }
+    }
+
+    system("cls");
+    printf("=====MATRIX MULTIPLICATION RESULT=====\n");
+
+    printf("ORIGINAL MATRICES:\n");
+    display_matrices(m, ORIGINAL, 0, 0);
+
+    printf("\n\nRESULTANT MATRIX:\n");
+    display_matrices(m, RESULTANT, m->matrix[0].rows, m->matrix[1].columns);
+
+    go_back_to_menu();
 }
 
 int menu_UI()
@@ -524,9 +548,9 @@ int menu_UI()
 
     printf("\n==========MATRIX CALCULATOR==========\n");
     printf("[1]Scalar Multiplication\n");
-    printf("[2]Matrix Addition\n");       // not working yet (delete this comment if finished)
+    printf("[2]Matrix Addition\n"); 
     printf("[3]Matrix Subtraction\n");    // not working yet (delete this comment if finished)
-    printf("[4]Matrix Multiplication\n"); // not working yet (delete this comment if finished)
+    printf("[4]Matrix Multiplication\n");
     printf("[0]Exit\n");
 
     printf("Your choice: ");
@@ -567,6 +591,8 @@ void menu_process(MATRICES *m)
             break;
 
         case 4:
+            free_matrices(m);
+            matrix_multiplication(m);
             break;
 
         default:
