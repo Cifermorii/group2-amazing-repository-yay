@@ -11,6 +11,7 @@ typedef struct
 } MATRIX;
 // struct for a single matrix
 
+
 typedef struct
 {
     MATRIX matrix[MAX];
@@ -23,6 +24,7 @@ typedef struct
 // struct for multiple matrices, you can use this as a parameter for the functions
 // added float **resultant to store the resultant matrix of matrix operations. how to use: just point to m->resultant[i][j].
 
+
 enum matrix_type
 {
     ORIGINAL,
@@ -31,14 +33,14 @@ enum matrix_type
 // you can use this when calling display_matrices function
 // how to use: display resultant matrix - display_matrices(m, RESULTANT, row, col), display original matrices - display_matrices(m, ORIGINAL, 0, 0)
 
-// FUNCTION DECLARATIONS
 
+// FUNCTION DECLARATIONS
 // core functions
 void scalar_multiplication(MATRICES *m); // function for scalar multiplication.
 void matrix_addition(MATRICES *m);           // function for matrix addition.
 void matrix_subtraction(MATRICES *m);        // function for matrix subtraction.
-// void matrix_multiplication(MATRICES *m);     // function for matrix addition.
-// void matrix_subtraction(MATRICES *m);        // function for matrix addition.
+void matrix_multiplication(MATRICES *m);     // function for matrix addition.
+void matrix_subtraction(MATRICES *m);        // function for matrix addition.
 void matrix_multiplication(MATRICES *m);     // function for matrix addition.
 
 // helper functions
@@ -49,24 +51,44 @@ void input_data(MATRICES *m);    // inputs data into a matrix (y'all probably wo
 void create_resultantmatrix(MATRICES *m, int rows, int cols); // allocates memory for resultant matrix, mandatory before saving values to **resultant.
 
 void display_matrices(MATRICES *m, int mtxType, int rows, int cols); // displays created original or resultant matrices
-void go_back_to_menu();                                              // clears the screen and returns to main menu
 char numToAlpha(int num);                                            // for printing Matrix name
+void go_back_to_menu();                                              // clears the screen and returns to main menu
 
-char numToAlpha(int num)
+
+
+
+
+void free_matrices(MATRICES *m)
 {
-    if (num >= 0 && num <= 25)
-    {
-        return 'A' + num;
+    //updated to free original matrices
+    for(int i = 0; i < m->count; i++){
+        if(m->matrix[i].data != NULL){
+            for(int j = 0; j < m->matrix[i].rows; j++){
+                free(m->matrix[i].data[j]);
+            }
+
+            free(m->matrix[i].data);
+            m->matrix[i].data = NULL;
+        }
     }
+
+    m->count = 0;
+
+    //frees resultant matrix
+    if (m->resultant != NULL){
+        for(int i = 0; i < m->resultRows; i++){
+            free(m->resultant[i]);
+        }
+        free(m->resultant);
+        m->resultant = NULL;
+    }
+    
+    m->resultRows = 0;
+    m->resultCols = 0;
 }
 
-void go_back_to_menu()
-{
-    getchar();
-    printf("\n\nPress any key to continue. ");
-    getchar();
-    system("cls");
-}
+
+
 
 void create_matrix(MATRICES *m)
 {
@@ -131,6 +153,9 @@ void create_matrix(MATRICES *m)
     printf("\nMatrix created successfully!\n");
 }
 
+
+
+
 void input_data(MATRICES *m)
 {
 
@@ -150,34 +175,45 @@ void input_data(MATRICES *m)
     }
 }
 
-void free_matrices(MATRICES *m)
+
+
+
+void create_resultantmatrix(MATRICES *m, int rows, int cols)
 {
-    //updated to free original matrices
-    for(int i = 0; i < m->count; i++){
-        if(m->matrix[i].data != NULL){
-            for(int j = 0; j < m->matrix[i].rows; j++){
-                free(m->matrix[i].data[j]);
+
+    m->resultant = malloc(rows * sizeof(float *));
+
+    if (m->resultant == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        return;
+    }
+
+    m->resultRows = rows;
+    m->resultCols = cols;
+
+    for (int j = 0; j < rows; j++)
+    {
+        m->resultant[j] = malloc(cols * sizeof(float));
+
+        if (m->resultant[j] == NULL)
+        {
+            for (int k = 0; k < j; k++)
+            {
+                free(m->resultant[k]);
             }
-
-            free(m->matrix[i].data);
-            m->matrix[i].data = NULL;
+            free(m->resultant);
+            m->resultant = NULL;
+            m->resultRows = 0;
+            m->resultCols = 0;
+            printf("Memory allocation failed!\n");
+            return;
         }
     }
-
-    m->count = 0;
-
-    //frees resultant matrix
-    if (m->resultant != NULL){
-        for(int i = 0; i < m->resultRows; i++){
-            free(m->resultant[i]);
-        }
-        free(m->resultant);
-        m->resultant = NULL;
-    }
-    
-    m->resultRows = 0;
-    m->resultCols = 0;
 }
+
+
+
 
 void display_matrices(MATRICES *m, int mtxType, int rows, int cols)
 {
@@ -220,39 +256,72 @@ void display_matrices(MATRICES *m, int mtxType, int rows, int cols)
     }
 }
 
-void create_resultantmatrix(MATRICES *m, int rows, int cols)
+
+
+
+char numToAlpha(int num)
 {
-
-    m->resultant = malloc(rows * sizeof(float *));
-
-    if (m->resultant == NULL)
+    if (num >= 0 && num <= 25)
     {
-        printf("Memory allocation failed!\n");
-        return;
-    }
-
-    m->resultRows = rows;
-    m->resultCols = cols;
-
-    for (int j = 0; j < rows; j++)
-    {
-        m->resultant[j] = malloc(cols * sizeof(float));
-
-        if (m->resultant[j] == NULL)
-        {
-            for (int k = 0; k < j; k++)
-            {
-                free(m->resultant[k]);
-            }
-            free(m->resultant);
-            m->resultant = NULL;
-            m->resultRows = 0;
-            m->resultCols = 0;
-            printf("Memory allocation failed!\n");
-            return;
-        }
+        return 'A' + num;
     }
 }
+
+
+
+
+void go_back_to_menu()
+{
+    getchar();
+    printf("\n\nPress any key to continue. ");
+    getchar();
+    system("cls");
+}
+
+
+
+
+void scalar_multiplication(MATRICES *m)
+{
+    float scalarnum = 0.0;
+    system("cls");
+    printf("\n======= SCALAR MULTIPLICATION ========\n");
+    create_matrix(m);
+
+    // mtx = matrix a                  mtxrow = matrix a row size
+    // mtxcol = maatix a col size
+    int mtx = m->count - 1;
+    int mtxrow = m->matrix[mtx].rows, mtxcol = m->matrix[mtx].columns;
+
+    printf("Enter scalar number: ");
+    scanf("%f", &scalarnum);
+
+    create_resultantmatrix(m, mtxrow, mtxcol); // please allocate memory to **resultant first before using!!!!
+
+    // calculation
+    for (int i = 0; i < mtxrow; i++)
+    {
+        for (int j = 0; j < mtxcol; j++)
+        {
+            m->resultant[i][j] = (float)(scalarnum * m->matrix[mtx].data[i][j]);
+        }
+    }
+
+    // output
+    system("cls");
+    printf("\n========= RESULT ============\n");
+    
+    display_matrices(m, ORIGINAL, 0, 0); // displays the original vector/s
+    
+    printf("\n\nScalar: %g\n\n", scalarnum);
+    
+    printf(" ====== SCALAR MULTIPLE =======\n");
+    display_matrices(m, RESULTANT, mtxrow, mtxcol); // displays the resultant vector
+    
+    go_back_to_menu();
+}
+
+
 
 
 void matrix_addition(MATRICES *m){
@@ -340,6 +409,9 @@ void matrix_addition(MATRICES *m){
     go_back_to_menu();
 }
 
+
+
+
 void matrix_subtraction(MATRICES *m){
      
     system("cls");
@@ -420,45 +492,8 @@ void matrix_subtraction(MATRICES *m){
 
 }
 
-void scalar_multiplication(MATRICES *m)
-{
-    float scalarnum = 0.0;
-    system("cls");
-    printf("\n======= SCALAR MULTIPLICATION ========\n");
-    create_matrix(m);
 
-    // mtx = matrix a                  mtxrow = matrix a row size
-    // mtxcol = maatix a col size
-    int mtx = m->count - 1;
-    int mtxrow = m->matrix[mtx].rows, mtxcol = m->matrix[mtx].columns;
 
-    printf("Enter scalar number: ");
-    scanf("%f", &scalarnum);
-
-    create_resultantmatrix(m, mtxrow, mtxcol); // please allocate memory to **resultant first before using!!!!
-
-    // calculation
-    for (int i = 0; i < mtxrow; i++)
-    {
-        for (int j = 0; j < mtxcol; j++)
-        {
-            m->resultant[i][j] = (float)(scalarnum * m->matrix[mtx].data[i][j]);
-        }
-    }
-
-    // output
-    system("cls");
-    printf("\n========= RESULT ============\n");
-
-    display_matrices(m, ORIGINAL, 0, 0); // displays the original vector/s
-
-    printf("\n\nScalar: %g\n\n", scalarnum);
-
-    printf(" ====== SCALAR MULTIPLE =======\n");
-    display_matrices(m, RESULTANT, mtxrow, mtxcol); // displays the resultant vector
-
-    go_back_to_menu();
-}
 
 void matrix_multiplication(MATRICES *m)
 {
@@ -542,6 +577,9 @@ void matrix_multiplication(MATRICES *m)
     go_back_to_menu();
 }
 
+
+
+
 int menu_UI()
 {
     int choice;
@@ -549,7 +587,7 @@ int menu_UI()
     printf("\n==========MATRIX CALCULATOR==========\n");
     printf("[1]Scalar Multiplication\n");
     printf("[2]Matrix Addition\n"); 
-    printf("[3]Matrix Subtraction\n");    // not working yet (delete this comment if finished)
+    printf("[3]Matrix Subtraction\n");
     printf("[4]Matrix Multiplication\n");
     printf("[0]Exit\n");
 
@@ -559,6 +597,9 @@ int menu_UI()
 
     return choice;
 }
+
+
+
 
 void menu_process(MATRICES *m)
 {
@@ -576,7 +617,7 @@ void menu_process(MATRICES *m)
             return;
 
         case 1:
-            free_matrices(m); // free all matrices first before doing another calculation
+            free_matrices(m);
             scalar_multiplication(m);
             break;
 
@@ -601,8 +642,8 @@ void menu_process(MATRICES *m)
     }
 }
 
-/*Yung magiging flow ng program natin everytime na magpapalit yung user ng mode ng calculator madedelete lahat ng existing matrices
-para hindi siya makasagabal sa ibang calculation*/
+
+
 
 int main()
 {
