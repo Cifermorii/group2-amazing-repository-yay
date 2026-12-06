@@ -36,7 +36,7 @@ enum matrix_type
 // core functions
 void scalar_multiplication(MATRICES *m); // function for scalar multiplication.
 void matrix_addition(MATRICES *m);           // function for matrix addition.
-// void matrix_subtraction(MATRICES *m);        // function for matrix addition.
+void matrix_subtraction(MATRICES *m);        // function for matrix subtraction.
 // void matrix_multiplication(MATRICES *m);     // function for matrix addition.
 
 // helper functions
@@ -338,6 +338,86 @@ void matrix_addition(MATRICES *m){
     go_back_to_menu();
 }
 
+void matrix_subtraction(MATRICES *m){
+     
+    system("cls");
+
+
+    printf("\n======= MATRIX SUBTRACTION ========\n");
+
+    int numMatrices;
+    printf("How many matrices do you want to subtract? " );
+    scanf("%d", &numMatrices);
+
+    if (numMatrices < 2 || numMatrices > MAX){
+        printf("Invalid number of matrices! Enter 2 to %d.\n", MAX);
+        go_back_to_menu();
+        return;
+    }
+
+    for (int i = 0; i < numMatrices; i++){
+        printf("\nCreating Matrix %c:\n", numToAlpha(i));
+        create_matrix(m);
+
+        if (m->count != i + 1){
+            printf("Failed to create matrix.\n");
+            free_matrices(m);
+            go_back_to_menu();
+            return;
+        }
+
+        if (i > 0){
+            if (m->matrix[i].rows != m->matrix[0].rows ||
+                m->matrix[i].columns != m->matrix[0].columns){
+                    printf("\nMatrix dimensions do not match!\n");
+                    printf("Matrix subtraction is not possible.\n");
+
+                    free_matrices(m);
+                    go_back_to_menu();
+                    return;
+                }
+        }
+    }
+
+    int rows = m->matrix[0].rows;
+    int cols = m->matrix[0].columns;
+
+    create_resultantmatrix(m, rows, cols);
+
+    if (m->resultant == NULL){
+        free_matrices(m);
+        go_back_to_menu();
+        return;
+    }
+
+    for (int i = 0; i < rows; i++){
+        for (int j = 0; j < cols; j++){
+            m->resultant[i][j] = m->matrix[0].data[i][j];      
+         }
+    }
+
+    for (int n = 1; n < numMatrices; n++){
+        for (int i = 0; i < rows; i++){
+            for (int j = 0; j < cols; j++){
+                m->resultant[i][j] -= m->matrix[n].data[i][j];
+            }
+        }
+    }
+
+    system("cls");
+
+    printf("\n========= SUBTRACTION RESULT ============\n");
+
+    display_matrices(m, ORIGINAL, 0, 0);
+
+    printf("\n======= DIFFERENCE OF MATRICES =======\n");
+
+    display_matrices(m, RESULTANT, rows, cols);
+
+    go_back_to_menu();
+
+}
+
 void scalar_multiplication(MATRICES *m)
 {
     float scalarnum = 0.0;
@@ -422,6 +502,8 @@ void menu_process(MATRICES *m)
             break;
 
         case 3:
+            free_matrices(m);
+            matrix_subtraction(m);
             break;
 
         case 4:
