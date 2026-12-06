@@ -15,8 +15,10 @@ typedef struct{
 typedef struct{
     MATRIX matrix[MAX];
     size_t count;
+    float **product;
 }MATRICES; 
 //struct for multiple matrices, you can use this as a parameter for the functions
+// added float **product to store the product of matrix operations. how to use: just point to m->product[i][j].
 
 
 
@@ -27,7 +29,8 @@ void create_matrix(MATRICES *m); //creates a matrix
 void free_matrices(MATRICES *m); //deletes ALL existing matrix
 void display_matrices(MATRICES *m); //displays ALL created matrices
 void input_data(MATRICES *m); //inputs data into a matrix (y'all probably wont need this since nacall na sa create_matrix)
-//void scalar_multiplication(MATRICES *m); 
+void create_productmatrix(MATRICES *m, int rows, int cols); // allocates memory for product matrix, mandatory before saving values to  **product.
+void scalar_multiplication(MATRICES *m); // function for scalar multiplication.
 
 
 
@@ -159,7 +162,76 @@ void display_matrices(MATRICES *m){
 }
 
 
+void create_productmatrix(MATRICES *m, int rows, int cols){
+    m->product = NULL;
+    m->product = malloc(rows * sizeof(float *));
+    if (m->product == NULL) {
+        printf("Memory allocation failed!\n");
+        return;
+    }
+    for (int j = 0; j < rows; j++) {
+        m->product[j] = malloc(cols * sizeof(float));
+        if (m->product[j] == NULL) {
+            for (int k = 0; k < j; k++) {
+                free(m->product[k]);
+            }
+            free(m->product);
+            m->product = NULL;
+            printf("Memory allocation failed!\n");
+            return;
+        }
+    }
+}
 
+
+void scalar_multiplication(MATRICES *m){
+    float scalarnum = 0.0;
+    system("cls");
+    printf("\n======= SCALAR MULTIPLICATION ========\n");
+    create_matrix(m);
+
+    // mtx = matrix a                  mtxrow = matrix a row size 
+    // mtxcol = maatix a col size
+    int mtx = m->count-1 , productmtx = m->count;
+    int mtxrow = m->matrix[mtx].rows, mtxcol = m->matrix[mtx].columns;
+
+    printf("Enter scalar number: ");
+    scanf("%f", &scalarnum);
+    
+    create_productmatrix(m, mtxrow, mtxcol); // please allocate memory to **product first before using!!!!
+
+    // calculation
+    for(int i = 0; i < mtxrow; i++){
+        for (int j = 0; j < mtxcol; j++){
+            m->product[i][j] = (float)(scalarnum * m->matrix[mtx].data[i][j]);
+        }
+    }
+
+    //output
+    system("cls");
+    printf("\n========= RESULT ============\n");
+    printf(" \n========= MATRIX A ===========\n");
+    for (int i = 0; i < mtxrow; i++){
+        for(int j = 0; j < mtxcol; j++){
+            printf("%10.2f", m->matrix[mtx].data[i][j]);
+        }
+        printf("\n");
+    }
+    printf("\n\nScalar: %g\n\n", scalarnum);
+
+    printf(" ====== SCALAR MULTIPLE =======\n");
+    for (int i = 0; i < mtxrow; i++){
+        for(int j = 0; j < mtxcol; j++){
+            printf("%10.2f", m->product[i][j]);
+        }
+        printf("\n");
+    }   
+    getchar();
+    printf("\n\nPress any key to continue. ");
+    getchar();
+    system("cls");
+
+}
 
 
 
@@ -169,7 +241,7 @@ int menu_UI(){
     int choice;
 
     printf("\n==========MATRIX CALCULATOR==========\n");
-    printf("[1]Scalar Multiplication\n"); //not working yet (delete this comment if finished)
+    printf("[1]Scalar Multiplication\n"); 
     printf("[2]Matrix Addition\n"); //not working yet (delete this comment if finished)
     printf("[3]Matrix Subtraction\n"); //not working yet (delete this comment if finished)
     printf("[4]Matrix Multiplication\n"); //not working yet (delete this comment if finished)
@@ -194,7 +266,7 @@ void menu_process(MATRICES *m){
                     return;
 
             case 1: free_matrices(m); //free all matrices first before doing another calculation
-                    //scalar_multiplication(m);
+                    scalar_multiplication(m);
                     break;
 
             case 2:
