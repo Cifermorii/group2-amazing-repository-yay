@@ -16,6 +16,9 @@ typedef struct
     MATRIX matrix[MAX];
     size_t count;
     float **resultant;
+    //added to free resultant dimensions
+    int resultRows;
+    int resultCols;
 } MATRICES;
 // struct for multiple matrices, you can use this as a parameter for the functions
 // added float **resultant to store the resultant matrix of matrix operations. how to use: just point to m->resultant[i][j].
@@ -32,7 +35,7 @@ enum matrix_type
 
 // core functions
 void scalar_multiplication(MATRICES *m); // function for scalar multiplication.
-// void matrix_addition(MATRICES *m);           // function for matrix addition.
+void matrix_addition(MATRICES *m);           // function for matrix addition.
 // void matrix_subtraction(MATRICES *m);        // function for matrix addition.
 // void matrix_multiplication(MATRICES *m);     // function for matrix addition.
 
@@ -147,26 +150,31 @@ void input_data(MATRICES *m)
 
 void free_matrices(MATRICES *m)
 {
+    //updated to free original matrices
+    for(int i = 0; i < m->count; i++){
+        if(m->matrix[i].data != NULL){
+            for(int j = 0; j < m->matrix[i].rows; j++){
+                free(m->matrix[i].data[j]);
+            }
 
-    if (m->count == 0)
-    {
-        return;
-    }
-
-    for (int i = 0; i < m->count; i++)
-    {
-
-        for (int j = 0; j < m->matrix[i].rows; j++)
-        {
-            free(m->matrix[i].data[j]);
+            free(m->matrix[i].data);
+            m->matrix[i].data = NULL;
         }
-
-        free(m->matrix[i].data);
-
-        m->matrix[i].data = NULL;
     }
 
     m->count = 0;
+
+    //frees resultant matrix
+    if (m->resultant != NULL){
+        for(int i = 0; i < m->resultRows; i++){
+            free(m->resultant[i]);
+        }
+        free(m->resultant);
+        m->resultant = NULL;
+    }
+    
+    m->resultRows = 0;
+    m->resultCols = 0;
 }
 
 void display_matrices(MATRICES *m, int mtxType, int rows, int cols)
@@ -212,16 +220,22 @@ void display_matrices(MATRICES *m, int mtxType, int rows, int cols)
 
 void create_resultantmatrix(MATRICES *m, int rows, int cols)
 {
-    m->resultant = NULL;
+
     m->resultant = malloc(rows * sizeof(float *));
+
     if (m->resultant == NULL)
     {
         printf("Memory allocation failed!\n");
         return;
     }
+
+    m->resultRows = rows;
+    m->resultCols = cols;
+
     for (int j = 0; j < rows; j++)
     {
         m->resultant[j] = malloc(cols * sizeof(float));
+
         if (m->resultant[j] == NULL)
         {
             for (int k = 0; k < j; k++)
@@ -230,10 +244,98 @@ void create_resultantmatrix(MATRICES *m, int rows, int cols)
             }
             free(m->resultant);
             m->resultant = NULL;
+            m->resultRows = 0;
+            m->resultCols = 0;
             printf("Memory allocation failed!\n");
             return;
         }
     }
+}
+
+
+void matrix_addition(MATRICES *m){
+    system("cls");
+
+    printf("\n======= MATRIX ADDITION ========\n");
+
+    int numMatrices;
+
+    printf("How many matrices do you want to add? ");
+    scanf("%d", &numMatrices);
+
+    if (numMatrices < 2 || numMatrices > MAX){
+        printf("Invalid number of matrices! Enter 2 to %d.\n", MAX);
+        go_back_to_menu();
+        return;
+    }
+
+    for (int i = 0; i < numMatrices; i++){
+        printf("\nCreating Matrix %c:\n", numToAlpha(i));
+
+        create_matrix(m);
+
+        if (m->count != i + 1){
+            printf("Failed to create matrix.\n");
+            free_matrices(m);
+            go_back_to_menu();
+            return;
+        }
+
+        if (i > 0){
+            if (m->matrix[i].rows != m->matrix[0].rows ||
+                m->matrix[i].columns != m->matrix[0].columns){
+                printf("\nMatrix dimensions do not match!\n");
+                printf("Matrix addition is not possible.\n");
+
+                free_matrices(m);
+                go_back_to_menu();
+                return;
+            }
+        }
+    }
+
+    int rows = m->matrix[0].rows;
+    int cols = m->matrix[0].columns;
+
+    create_resultantmatrix(m, rows, cols);
+
+    if (m->resultant == NULL){
+        free_matrices(m);
+        go_back_to_menu();
+        return;
+    }
+
+    // initialize resultant to zero
+    for (int i = 0; i < rows; i++){
+        for (int j = 0; j < cols; j++){
+            m->resultant[i][j] = 0.0;
+        }
+    }
+
+    // matrix addition
+    for (int n = 0; n < numMatrices; n++)
+    {
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < cols; j++)
+            {
+                m->resultant[i][j] += m->matrix[n].data[i][j];
+            }
+        }
+    }
+
+    // display
+    system("cls");
+
+    printf("\n========= ADDITION RESULT ============\n");
+
+    display_matrices(m, ORIGINAL, 0, 0);
+
+    printf("\n======= SUM OF MATRICES =======\n");
+
+    display_matrices(m, RESULTANT, rows, cols);
+
+    go_back_to_menu();
 }
 
 void scalar_multiplication(MATRICES *m)
@@ -315,6 +417,8 @@ void menu_process(MATRICES *m)
             break;
 
         case 2:
+            free_matrices(m);
+            matrix_addition(m);
             break;
 
         case 3:
