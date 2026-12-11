@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
 
 #define MAX 10 // can only create maximum of 10 matrices (makes it easier for us but if you want a dynamic array of structs feel free to modify)
-
+#define INPUT_SIZE 200 // storage size of the matrix elements input
 typedef struct
 {
     int rows;
@@ -47,14 +49,15 @@ void matrix_multiplication(MATRICES *m);     // function for matrix addition.
 void free_matrices(MATRICES *m); // deletes ALL existing matrix
 void create_matrix(MATRICES *m); // creates a matrix
 void input_data(MATRICES *m);    // inputs data into a matrix (y'all probably wont need this since nacall na sa create_matrix)
+int isNumericElements(const char *str);    // validates if the element input is numeric
+int hasEmptyElements(const char *input);   // detect empty elements between delimeters
 
 void create_resultantmatrix(MATRICES *m, int rows, int cols); // allocates memory for resultant matrix, mandatory before saving values to **resultant.
 
 void display_matrices(MATRICES *m, int mtxType, int rows, int cols); // displays created original or resultant matrices
 char numToAlpha(int num);                                            // for printing Matrix name
 void go_back_to_menu();                                              // clears the screen and returns to main menu
-
-
+void clear_input_buffer(void);                                       // clears left newline characters.
 
 
 
@@ -106,6 +109,7 @@ void create_matrix(MATRICES *m)
 
     printf("Enter number of columns: ");
     scanf("%d", &m->matrix[i].columns);
+    clear_input_buffer();
 
     if (m->matrix[i].rows <= 0 || m->matrix[i].columns <= 0)
     {
@@ -153,26 +157,170 @@ void create_matrix(MATRICES *m)
     printf("\nMatrix created successfully!\n");
 }
 
-
-
-
 void input_data(MATRICES *m)
 {
+    int i = m->count - 1;
 
-    int i = m->count - 1; // newly created matrix index number
+    int rows = m->matrix[i].rows;
+    int columns = m->matrix[i].columns;
 
     printf("\nEnter elements for Matrix %c:\n", numToAlpha(m->count - 1));
+    printf("Example:\n");
+    printf("Row [1]: 1,2,3,4\n\n");
 
-    for (int j = 0; j < m->matrix[i].rows; j++)
+    int validRows = 0;
+
+    while (validRows < rows)
     {
+        float valueHolder[columns]; // temporary holder of the elements before assigning to the actual matrix
 
-        for (int k = 0; k < m->matrix[i].columns; k++)
+        int inputCounter = 0;
+        bool validRowInput = true;
+
+        char input[INPUT_SIZE];
+
+        printf("Row [%d]: ", validRows + 1);
+
+        if (fgets(input, sizeof(input), stdin) == NULL)
         {
-
-            printf("Element [%d][%d]: ", j, k);
-            scanf("%f", &m->matrix[i].data[j][k]);
+            printf("Input error.\n");
+            return;
         }
+
+        // Remove newline character
+        input[strcspn(input, "\n")] = '\0';
+
+        // Reject empty elements
+        if (hasEmptyElements(input))
+        {
+            printf("\nInvalid input.\n");
+            printf("Empty elements are not allowed.\n\n");
+            continue;
+        }
+
+        // Extract elements
+        char *token = strtok(input, ",");
+
+        while (token != NULL)
+        {
+            inputCounter++;
+
+            if (inputCounter > columns)
+            {
+                validRowInput = false;
+                break;
+            }
+
+            if (isNumericElements(token))
+            {
+                float value = strtof(token, NULL);
+                valueHolder[inputCounter - 1] = value;
+            }
+            else
+            {
+                validRowInput = false;
+                break;
+            }
+
+            token = strtok(NULL, ",");
+        }
+
+        // Validate exact number of elements
+        if (inputCounter != columns)
+        {
+            validRowInput = false;
+        }
+
+        if (!validRowInput)
+        {
+            printf("\nInvalid input.\n");
+            printf("Enter exactly %d numeric elements.\n\n",
+                   columns);
+            continue;
+        }
+
+        // Store validated row in the matrix
+        for (int col = 0; col < columns; col++)
+        {
+            m->matrix[i].data[validRows][col] =
+                valueHolder[col];
+        }
+
+        validRows++;
     }
+}
+
+
+
+
+int isNumericElements(const char *str)
+{
+    char *endptr;
+
+    // Skip leading whitespace
+    while (isspace((unsigned char)*str))
+    {
+        str++;
+    }
+
+    // Convert string to float (whitespace already skipped)
+    strtof(str, &endptr);
+
+    // No conversion occurred, no numeric elemnt
+    if (endptr == str)
+    {
+        return 0;
+    }
+
+    // Skip trailing whitespace
+    while (isspace((unsigned char)*endptr))
+    {
+        endptr++;
+    }
+
+    // Reject remaining characters
+    return *endptr == '\0';
+}
+
+
+
+
+int hasEmptyElements(const char *input)
+{
+    const char *start = input;
+
+    while (1)
+    {
+        const char *end = strchr(start, ',');
+
+        if (end == NULL)
+        {
+            end = start + strlen(start);
+        }
+
+        // Skip whitespace
+        const char *p = start;
+
+        while (p < end && isspace((unsigned char)*p))
+        {
+            p++;
+        }
+
+        // Empty or whitespace-only element
+        if (p == end)
+        {
+            return 1;
+        }
+
+        if (*end == '\0')
+        {
+            break;
+        }
+
+        start = end + 1;
+    }
+
+    return 0;
 }
 
 
@@ -276,6 +424,16 @@ void go_back_to_menu()
     printf("\n\nPress any key to continue. ");
     getchar();
     system("cls");
+}
+
+
+
+
+void clear_input_buffer(void)
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF)
+        ;
 }
 
 
