@@ -111,6 +111,7 @@ void print_header(const char *title, const char *color)
     printf("==========================================================================================================================================\n");
 }
 
+
 void print_separator(const char *title, const char *color)
 {
     int title_length = strlen(title);
@@ -131,20 +132,27 @@ void print_separator(const char *title, const char *color)
     printf("%s\n", "--------------------------------------------------");
 }
 
+
 void print_matrix_separator(const char *title)
 {
     print_separator(title, CURRENT_COLOR);
 }
+
 
 void print_success(const char *message)
 {
     printf("\n %s[SUCCESS] %s %s\n", GREEN, message, RESET);
 }
 
+
 void print_error(const char *message)
 {
     printf("\n%s[ERROR] %s%s\n", RED, message, RESET);
 }
+
+
+
+
 
 void free_matrices(MATRICES *m)
 {
@@ -179,6 +187,7 @@ void free_matrices(MATRICES *m)
     m->resultRows = 0;
     m->resultCols = 0;
 }
+
 
 void create_matrix(MATRICES *m)
 {
@@ -245,6 +254,7 @@ void create_matrix(MATRICES *m)
 
     print_success("\nMatrix created successfully!\n");
 }
+
 
 void input_data(MATRICES *m)
 {
@@ -339,6 +349,7 @@ void input_data(MATRICES *m)
     }
 }
 
+
 int isNumericElements(const char *str)
 {
     char *endptr;
@@ -367,6 +378,7 @@ int isNumericElements(const char *str)
     // Reject remaining characters
     return *endptr == '\0';
 }
+
 
 int hasEmptyElements(const char *input)
 {
@@ -406,6 +418,7 @@ int hasEmptyElements(const char *input)
     return 0;
 }
 
+
 void create_resultantmatrix(MATRICES *m, int rows, int cols)
 {
 
@@ -439,6 +452,7 @@ void create_resultantmatrix(MATRICES *m, int rows, int cols)
         }
     }
 }
+
 
 void display_matrices(MATRICES *m, int mtxType, int rows, int cols)
 {
@@ -501,6 +515,7 @@ void display_matrices(MATRICES *m, int mtxType, int rows, int cols)
     }
 }
 
+
 char numToAlpha(int num)
 {
     if (num >= 0 && num <= 25)
@@ -509,12 +524,14 @@ char numToAlpha(int num)
     }
 }
 
+
 void clear_input_buffer(void)
 {
     int c;
     while ((c = getchar()) != '\n' && c != EOF)
         ;
 }
+
 
 void go_back_to_menu()
 {
@@ -528,6 +545,10 @@ void go_back_to_menu()
 
     system("cls");
 }
+
+
+
+
 
 void scalar_multiplication(MATRICES *m)
 {
@@ -569,6 +590,7 @@ void scalar_multiplication(MATRICES *m)
 
     go_back_to_menu();
 }
+
 
 void matrix_addition(MATRICES *m)
 {
@@ -668,6 +690,7 @@ void matrix_addition(MATRICES *m)
     go_back_to_menu();
 }
 
+
 void matrix_subtraction(MATRICES *m)
 {
 
@@ -762,6 +785,7 @@ void matrix_subtraction(MATRICES *m)
     go_back_to_menu();
 }
 
+
 void matrix_multiplication(MATRICES *m)
 {
     system("cls");
@@ -851,6 +875,10 @@ void matrix_multiplication(MATRICES *m)
     go_back_to_menu();
 }
 
+
+
+
+
 int menu_UI()
 {
     int choice;
@@ -896,6 +924,7 @@ int menu_UI()
     return choice;
 }
 
+
 void menu_process(MATRICES *m)
 {
     int menu;
@@ -939,6 +968,10 @@ void menu_process(MATRICES *m)
         }
     }
 }
+
+
+
+
 
 int main()
 {
